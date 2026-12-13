@@ -1,0 +1,25 @@
+﻿seata:
+  enabled: true
+  application-id: ${spring.application.name}
+  tx-service-group: cinema_tx_group
+  service:
+    vgroup-mapping:
+      cinema_tx_group: default
+    grouplist:
+      default: ${SEATA_ADDR:-127.0.0.1:8091}
+  config:
+    type: nacos
+    nacos:
+      server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+      group: SEATA_GROUP
+      username: nacos
+      password: nacos
+  registry:
+    type: nacos
+    nacos:
+      server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+      group: SEATA_GROUP
+  global-transaction:
+    timeout: 120000
+    active-rollback: true
+  enable-auto-data-source-proxy: true

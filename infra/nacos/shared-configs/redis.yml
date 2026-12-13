@@ -1,0 +1,27 @@
+﻿spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:-127.0.0.1}
+      port: ${REDIS_PORT:-6379}
+      password: ${REDIS_PASSWORD:-}
+      database: ${REDIS_DB:-0}
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 64
+          max-idle: 32
+          min-idle: 16
+          max-wait: 3000ms
+
+redisson:
+  single-server-config:
+    address: redis://${REDIS_HOST:-127.0.0.1}:${REDIS_PORT:-6379}
+    password: ${REDIS_PASSWORD:-}
+    database: ${REDIS_DB:-0}
+    connection-pool-size: 64
+    connection-minimum-idle-size: 16
+    idle-connection-timeout: 10000
+    connect-timeout: 10000
+    timeout: 3000
+    retry-attempts: 3
+    retry-interval: 1500

@@ -1,0 +1,41 @@
+﻿groups:
+  - name: cinema-commerce-alerts
+    interval: 15s
+    rules:
+      # 订单创建 QPS 暴跌
+      - alert: OrderQPSDropped
+        expr: rate(http_server_requests_seconds_count{uri=~"/api/order.*",status="200"}[5m]) < 1
+        for: 10m
+        labels: { severity: warning, team: commerce }
+        annotations:
+          summary: "订单创建 QPS 低于 1"
+
+      # 支付失败率 > 5%
+      - alert: PaymentFailureHigh
+        expr: sum(rate(http_server_requests_seconds_count{uri=~"/api/payment.*",status!~"2.*"}[5m])) / sum(rate(http_server_requests_seconds_count{uri=~"/api/payment.*"}[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical, team: commerce }
+
+      # 选座失败率
+      - alert: SeatReserveFailureHigh
+        expr: rate(ticket_seat_reserve_failure_total[5m]) > 10
+        for: 3m
+        labels: { severity: critical, team: commerce }
+
+      # RocketMQ 消费延迟
+      - alert: RocketMQConsumerLag
+        expr: rocketmq_produce_num / rocketmq_consume_num > 1.5
+        for: 10m
+        labels: { severity: warning, team: data }
+
+      # Redis 连接数过高
+      - alert: RedisConnectionsHigh
+        expr: redis_connected_clients > 1000
+        for: 5m
+        labels: { severity: warning, team: data }
+
+      # ES 查询慢
+      - alert: ElasticsearchSlowQuery
+        expr: rate(elasticsearch_indices_search_query_time_seconds_sum[5m]) > 10
+        for: 5m
+        labels: { severity: warning, team: search }

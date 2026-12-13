@@ -1,0 +1,54 @@
+# Java
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# Node
+node_modules/
+dist/
+.vite/
+coverage/
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secret
+.env
+.env.local
+*.key
+*.p12
+*.jks
+credentials.json
+git token.txt
+
+# Local backups
+legacy/
+*.bak
+*.tmp
+
+# Maven wrapper
+mvnw.cmd
+mvnw
+
+# Docker
+docker-compose.override.yml
+
+# Build
+build/
+out/
+*.swp
+*.swo

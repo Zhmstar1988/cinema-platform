@@ -1,0 +1,53 @@
+﻿groups:
+  - name: cinema-platform-alerts
+    interval: 15s
+    rules:
+      # Pod/Service 挂了
+      - alert: ServiceDown
+        expr: up == 0
+        for: 2m
+        labels: { severity: critical, team: platform }
+        annotations:
+          summary: "{{ $labels.job }} is down"
+          description: "Service {{ $labels.job }} has been unreachable for 2 minutes"
+
+      # JVM 内存高
+      - alert: JVMMemoryHigh
+        expr: jvm_memory_used_bytes / jvm_memory_max_bytes > 0.85
+        for: 5m
+        labels: { severity: warning, team: platform }
+        annotations:
+          summary: "{{ $labels.job }} JVM memory > 85%"
+          description: "Heap memory usage {{ $value | humanizePercentage }} on {{ $labels.job }}"
+
+      # 线程数爆炸
+      - alert: ThreadsExplosion
+        expr: jvm_threads_state{state="RUNNABLE"} > 500
+        for: 3m
+        labels: { severity: critical, team: platform }
+        annotations:
+          summary: "{{ $labels.job }} RUNNABLE threads > 500"
+
+      # GC 频率异常
+      - alert: HighGCFrequency
+        expr: rate(jvm_gc_pause_seconds_sum[5m]) > 0.5
+        for: 5m
+        labels: { severity: warning, team: platform }
+
+      # MySQL 连接池耗尽
+      - alert: DBConnectionPoolExhausted
+        expr: druid_pool_active_count / druid_pool_max_active > 0.95
+        for: 3m
+        labels: { severity: critical, team: data }
+
+      # Sentinel 熔断触发
+      - alert: SentinelCircuitBreaker
+        expr: sentinel_circuit_breaker_opened == 1
+        for: 1m
+        labels: { severity: critical, team: platform }
+
+      # Seata AT undo log 堆积
+      - alert: SeataUndoLogPending
+        expr: seata_undo_log_pending > 1000
+        for: 10m
+        labels: { severity: warning, team: data }

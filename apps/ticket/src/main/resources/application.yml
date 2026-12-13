@@ -1,0 +1,114 @@
+﻿server:
+  port: 8088
+
+spring:
+  application:
+    name: ticket-service
+  profiles:
+    active: \
+  cloud:
+    nacos:
+      discovery:
+        server-addr: \
+        namespace: \
+        group: CINEMA_GROUP
+      config:
+        server-addr: \
+        namespace: \
+        group: CINEMA_GROUP
+        file-extension: yml
+        shared-configs:
+          - data-id: common.yml
+            group: CINEMA_GROUP
+            refresh: true
+          - data-id: mysql-sharding.yml
+            group: CINEMA_GROUP
+            refresh: true
+          - data-id: redis.yml
+            group: CINEMA_GROUP
+            refresh: true
+          - data-id: rocketmq.yml
+            group: CINEMA_GROUP
+            refresh: true
+          - data-id: seata.yml
+            group: CINEMA_GROUP
+            refresh: true
+          - data-id: sentinel.yml
+            group: CINEMA_GROUP
+            refresh: true
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://\:\/cinema_ticket?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true
+    username: \
+    password: \
+    druid:
+      initial-size: 5
+      min-idle: 10
+      max-active: 100
+      max-wait: 60000
+  data:
+    redis:
+      host: \
+      port: \
+      password: \
+      database: \
+  rocketmq:
+    name-server: \
+    producer:
+      group: ProducerGroup
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/*.xml
+  type-aliases-package: com.cinema.ticket.entity.do
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+seata:
+  enabled: true
+  application-id: -service
+  tx-service-group: cinema_tx_group
+  service:
+    vgroup-mapping:
+      cinema_tx_group: default
+  config:
+    type: nacos
+    nacos:
+      server-addr: \
+      group: SEATA_GROUP
+  registry:
+    type: nacos
+    nacos:
+      server-addr: \
+      group: SEATA_GROUP
+
+logging:
+  level:
+    root: INFO
+    com.cinema: DEBUG
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg traceId=[%{traceId:-}]%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,shutdown
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: 1.0
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+    enable-swagger-models: true
+    enable-document-manage: true

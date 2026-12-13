@@ -1,0 +1,32 @@
+﻿{
+  "name": "cinema-web-c",
+  "version": "1.0.0",
+  "description": "小徐影城 - 用户端 (Vue 3.4 + TS + Vite 5 + Element Plus + Pinia + SSE + ECharts)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "vue": "^3.4.27",
+    "vue-router": "^4.3.2",
+    "pinia": "^2.1.7",
+    "pinia-plugin-persistedstate": "^3.2.1",
+    "axios": "^1.7.2",
+    "element-plus": "^2.7.6",
+    "@element-plus/icons-vue": "^2.3.1",
+    "echarts": "^5.5.0",
+    "socket.io-client": "^4.7.5",
+    "dayjs": "^1.11.11",
+    "animate.css": "^4.1.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "@types/node": "^20.12.12",
+    "typescript": "^5.4.5",
+    "vite": "^5.2.13",
+    "vue-tsc": "^2.0.19",
+    "sass": "^1.77.2"
+  }
+}

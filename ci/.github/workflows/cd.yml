@@ -1,0 +1,28 @@
+﻿name: CD
+on:
+  push: { branches: [main], paths: ["apps/**", "deploy/**"] }
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Images
+        run: |
+          for svc in gateway auth user cinema movie screening order payment ticket search notification ops; do
+            docker build -t cinema/$svc-service:${GITHUB_SHA::8} apps/$svc
+          done
+      - name: Login Registry
+        run: echo ${{ secrets.REGISTRY_PASSWORD }} | docker login registry.cn-hangzhou.aliyuncs.com -u ${{ secrets.REGISTRY_USER }} --password-stdin
+      - name: Push Images
+        run: |
+          for svc in gateway auth user cinema movie screening order payment ticket search notification ops; do
+            docker tag cinema/$svc-service:${GITHUB_SHA::8} registry.cn-hangzhou.aliyuncs.com/cinema/$svc-service:latest
+            docker push registry.cn-hangzhou.aliyuncs.com/cinema/$svc-service:latest
+          done
+      - name: ArgoCD Sync
+        run: |
+          argocd login ${{ secrets.ARGOCD_HOST }} --username admin --password ${{ secrets.ARGOCD_PASSWORD }} --insecure
+          argocd app sync cinema-platform --wait

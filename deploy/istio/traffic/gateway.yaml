@@ -1,0 +1,17 @@
+﻿apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: cinema-gateway
+  namespace: cinema-system
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port: { number: 443, name: https, protocol: HTTPS }
+      hosts: ["cinema.example.com", "*.cinema.example.com"]
+      tls:
+        mode: SIMPLE
+        credentialName: cinema-tls
+    - port: { number: 80, name: http, protocol: HTTP }
+      hosts: ["cinema.example.com", "*.cinema.example.com"]
+      tls: { httpsRedirect: true }

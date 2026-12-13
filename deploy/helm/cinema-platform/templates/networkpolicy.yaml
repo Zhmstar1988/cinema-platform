@@ -1,0 +1,16 @@
+﻿{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}-cinema-netpol
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { istio: sidecar-injector } }
+        - namespaceSelector: { matchLabels: { name: istio-system } }
+  egress:
+    - to:
+        - ipBlock: { cidr: 0.0.0.0/0 }
+{{- end }}

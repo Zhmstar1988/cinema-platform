@@ -1,0 +1,34 @@
+﻿apiVersion: operator.istio.io/v1alpha1
+kind: IstioOperator
+metadata:
+  name: cinema-istio
+  namespace: istio-operator
+spec:
+  profile: default
+  meshConfig:
+    enableAutoMtls: true
+    defaultConfig:
+      holdApplicationUntilProxyStarts: true
+      connectTimeout: 10s
+    accessLogFile: /dev/stdout
+  components:
+    pilot:
+      k8s:
+        resources:
+          requests: { cpu: "500m", memory: 2Gi }
+          limits:   { cpu: "2", memory: 4Gi }
+    proxy:
+      k8s:
+        resources:
+          requests: { cpu: "100m", memory: 128Mi }
+          limits:   { cpu: "500m", memory: 512Mi }
+    gateways:
+      - name: istio-ingressgateway
+        namespace: istio-system
+        enabled: true
+        k8s:
+          service:
+            type: LoadBalancer
+          resources:
+            requests: { cpu: "100m", memory: 128Mi }
+            limits:   { cpu: "1", memory: 1Gi }

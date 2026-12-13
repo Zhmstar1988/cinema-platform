@@ -1,0 +1,20 @@
+﻿apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: cinema-mtls
+  namespace: cinema-system
+spec:
+  mtls:
+    mode: PERMISSIVE
+---
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: cinema-strict-mtls
+  namespace: cinema-system
+spec:
+  selector:
+    matchLabels:
+      app: order-service
+  mtls:
+    mode: STRICT

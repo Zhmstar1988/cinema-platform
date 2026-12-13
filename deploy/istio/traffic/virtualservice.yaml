@@ -1,0 +1,31 @@
+﻿apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: cinema-virtualservice
+  namespace: cinema-system
+spec:
+  gateways: [cinema-gateway]
+  hosts: ["cinema.example.com", "*.cinema.example.com"]
+  http:
+    # 灰度: x-gray-tag header routing
+    - match:
+        - headers: { x-gray-tag: { exact: "gray" } }
+      route:
+        - destination:
+            host: gateway-service
+            subset: gray
+          weight: 100
+      retries: { attempts: 3, perTryTimeout: 2s, retryOn: "5xx,reset" }
+      timeout: 10s
+    # 正常流量
+    - route:
+        - destination:
+            host: gateway-service
+          weight: 100
+      retries: { attempts: 3, perTryTimeout: 2s, retryOn: "5xx,reset" }
+      timeout: 10s
+      corsPolicy:
+        allowOrigins: ["*"]
+        allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+        allowHeaders: ["*"]
+        maxAge: 24h

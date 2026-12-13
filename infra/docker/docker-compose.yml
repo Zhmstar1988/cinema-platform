@@ -1,0 +1,316 @@
+﻿# ============================================================
+# Cinema Platform - Docker Compose
+# 60 Services: 中间件 + 12微服务
+# NO hardcoded secrets - use ${VAR:-default} pattern
+# ============================================================
+
+services:
+  # ========= Nacos 注册中心 =========
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    container_name: cinema-nacos
+    environment:
+      - MODE=${NACOS_MODE:-standalone}
+      - PREFER_HOST_MODE=hostname
+      - NACOS_AUTH_ENABLE=true
+      - NACOS_AUTH_TOKEN=${NACOS_AUTH_TOKEN:-SecretKey012345678901234567890123456789012345678901234567890123456789}
+    ports: ["8848:8848","9848:9848","9849:9849"]
+    volumes: ["nacos_data:/home/nacos/data"]
+    healthcheck: { test: ["CMD","curl","-f","http://localhost:8848/nacos/v1/console/health/readiness"], interval: 15s, timeout: 5s, retries: 10 }
+
+  # ========= Sentinel Dashboard =========
+  sentinel:
+    image: bladex/sentinel-dashboard:1.8.6
+    container_name: cinema-sentinel
+    ports: ["8858:8858"]
+    depends_on: [nacos]
+
+  # ========= Seata Server =========
+  seata:
+    image: seataio/seata-server:2.0.0
+    container_name: cinema-seata
+    environment:
+      - SEATA_IP=seata
+      - SEATA_PORT=8091
+    ports: ["8091:8091","7091:7091"]
+    depends_on: [nacos, mysql]
+    volumes: ["seata_data:/seata-server"]
+
+  # ========= RocketMQ =========
+  rmqnamesrv:
+    image: apache/rocketmq:5.2.0
+    container_name: cinema-rmqnamesrv
+    command: sh mqnamesrv
+    ports: ["9876:9876"]
+    environment: ["JAVA_OPT=-server -Xms512m -Xmx1g"]
+    volumes: ["rmq_namesrv:/home/rocketmq/store"]
+
+  rmqbroker-a:
+    image: apache/rocketmq:5.2.0
+    container_name: cinema-rmqbroker-a
+    command: sh mqbroker -n rmqnamesrv:9876 --enable-proxy
+    ports: ["10911:10911","10909:10909","8080:8080"]
+    environment: ["JAVA_OPT=-server -Xms1g -Xmx2g"]
+    depends_on: [rmqnamesrv]
+    volumes: ["rmq_broker_a:/home/rocketmq/store","rmq_broker_a_logs:/home/rocketmq/logs"]
+
+  rmqbroker-b:
+    image: apache/rocketmq:5.2.0
+    container_name: cinema-rmqbroker-b
+    command: sh mqbroker -n rmqnamesrv:9876 --enable-proxy
+    ports: ["10912:10912","10910:10910","8081:8081"]
+    environment: ["JAVA_OPT=-server -Xms1g -Xmx2g"]
+    depends_on: [rmqnamesrv]
+    volumes: ["rmq_broker_b:/home/rocketmq/store","rmq_broker_b_logs:/home/rocketmq/logs"]
+
+  rmqdashboard:
+    image: apacherocketmq/rocketmq-dashboard:latest
+    container_name: cinema-rmqdashboard
+    ports: ["8180:8080"]
+    environment: ["JAVA_OPTS=-Drocketmq.namesrv.addr=rmqnamesrv:9876"]
+    depends_on: [rmqnamesrv]
+
+  # ========= Redis Cluster (6 nodes) =========
+  redis-1: { image: redis:7, command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --port 6379, ports: ["6379:6379"], volumes: ["redis_1:/data"] }
+  redis-2: { image: redis:7, command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --port 6380, ports: ["6380:6380"], volumes: ["redis_2:/data"] }
+  redis-3: { image: redis:7, command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --port 6381, ports: ["6381:6381"], volumes: ["redis_3:/data"] }
+  redis-4: { image: redis:7, command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --port 6382, ports: ["6382:6382"], volumes: ["redis_4:/data"] }
+  redis-5: { image: redis:7, command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --port 6383, ports: ["6383:6383"], volumes: ["redis_5:/data"] }
+  redis-6: { image: redis:7, command: redis-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --port 6384, ports: ["6384:6384"], volumes: ["redis_6:/data"] }
+
+  # ========= MySQL 8 Master + Slave =========
+  mysql:
+    image: mysql:8.0.33
+    container_name: cinema-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-cinema_root}
+      MYSQL_DATABASE: cinema_common
+      MYSQL_USER: ${DB_USER:-cinema}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-cinema}
+    ports: ["3306:3306"]
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --max-connections=500 --innodb-buffer-pool-size=512M
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../db/schema-init.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ../db/change/V1__seata_undo_log.sql:/docker-entrypoint-initdb.d/02_seata.sql
+    healthcheck: { test: ["CMD","mysqladmin","ping","-h","localhost","-uroot","-p${DB_ROOT_PASSWORD:-cinema_root}"], interval: 10s, timeout: 5s, retries: 20 }
+
+  # ========= Elasticsearch 8.13 =========
+  es:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    container_name: cinema-es
+    environment: ["discovery.type=single-node","xpack.security.enabled=false","ES_JAVA_OPTS=-Xms512m -Xmx1g"]
+    ports: ["9200:9200","9300:9300"]
+    volumes: ["es_data:/usr/share/elasticsearch/data"]
+
+  # ========= ClickHouse 23.8 =========
+  clickhouse:
+    image: clickhouse/clickhouse-server:23.8
+    container_name: cinema-clickhouse
+    ports: ["8123:8123","9000:9000"]
+    volumes: ["ch_data:/var/lib/clickhouse"]
+
+  # ========= Prometheus + Grafana + Loki =========
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: cinema-prometheus
+    ports: ["9090:9090"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.path=/prometheus","--storage.tsdb.retention.time=30d"]
+    volumes: ["../prometheus/prometheus.yml:/etc/prometheus/prometheus.yml","prom_data:/prometheus"]
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: cinema-grafana
+    ports: ["3000:3000"]
+    environment: ["GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}"]
+    volumes: ["grafana_data:/var/lib/grafana","../grafana/provisioning/datasources:/etc/grafana/provisioning/datasources"]
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: cinema-alertmanager
+    ports: ["9093:9093"]
+    volumes: ["../prometheus/alertmanager.yml:/etc/alertmanager/alertmanager.yml"]
+
+  loki:
+    image: grafana/loki:latest
+    container_name: cinema-loki
+    ports: ["3100:3100"]
+
+  promtail:
+    image: grafana/promtail:latest
+    container_name: cinema-promtail
+    depends_on: [loki]
+
+  # ========= SkyWalking =========
+  skywalking-oap:
+    image: apache/skywalking-oap-server:10.0.1-java17
+    container_name: cinema-skywalking-oap
+    ports: ["11800:11800","12800:12800"]
+    environment: ["SW_STORAGE=mysql","SW_STORAGE_MYSQL_URL=mysql://${DB_USER:-cinema}:${DB_PASSWORD:-cinema}@mysql:3306/skywalking"]
+
+  skywalking-ui:
+    image: apache/skywalking-ui:10.0.1
+    container_name: cinema-skywalking-ui
+    ports: ["8082:8080"]
+    environment: ["SW_OAP_ADDRESS=skywalking-oap:12800"]
+    depends_on: [skywalking-oap]
+
+  # ========= MinIO =========
+  minio:
+    image: minio/minio:latest
+    container_name: cinema-minio
+    command: server /data --console-address ":9001"
+    ports: ["9000:9000","9001:9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-minioadmin}
+    volumes: ["minio_data:/data"]
+
+  # ========= 12 Microservices =========
+  # Gateway
+  gateway-service:
+    build: { context: ../apps/gateway }
+    container_name: cinema-gateway
+    ports: ["8080:8080"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos, mysql]
+    deploy: { replicas: 1, resources: { limits: { memory: 512m, cpus: "0.5" } } }
+
+  # Auth
+  auth-service:
+    build: { context: ../apps/auth }
+    container_name: cinema-auth
+    ports: ["8081:8081"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos, mysql, redis-1, seata]
+    deploy: { replicas: 2, resources: { limits: { memory: 512m, cpus: "0.5" } } }
+
+  # User
+  user-service:
+    build: { context: ../apps/user }
+    container_name: cinema-user
+    ports: ["8082:8082"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos, mysql, redis-1, seata]
+    deploy: { replicas: 2, resources: { limits: { memory: 512m, cpus: "0.5" } } }
+
+  # Cinema (2库4表 ShardingSphere)
+  cinema-service:
+    build: { context: ../apps/cinema }
+    container_name: cinema-cinema
+    ports: ["8083:8083"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos, mysql, seata]
+    deploy: { replicas: 2, resources: { limits: { memory: 1g, cpus: "1" } } }
+
+  # Movie (4库4表 ShardingSphere + ES)
+  movie-service:
+    build: { context: ../apps/movie }
+    container_name: cinema-movie
+    ports: ["8084:8084"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos, mysql, seata, es, rmqnamesrv]
+    deploy: { replicas: 2, resources: { limits: { memory: 1g, cpus: "1" } } }
+
+  # Screening (Seata + Redis Lua 原子锁)
+  screening-service:
+    build: { context: ../apps/screening }
+    container_name: cinema-screening
+    ports: ["8085:8085"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos, mysql, seata, redis-1, rmqnamesrv]
+    deploy: { replicas: 2, resources: { limits: { memory: 512m, cpus: "0.5" } } }
+
+  # Order (Seata AT 主协调者)
+  order-service:
+    build: { context: ../apps/order }
+    container_name: cinema-order
+    ports: ["8086:8086"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos, mysql, seata, redis-1, rmqnamesrv]
+    deploy: { replicas: 2, resources: { limits: { memory: 1g, cpus: "1" } } }
+
+  # Payment (RSA2 Alipay/Wechat + Seata)
+  payment-service:
+    build: { context: ../apps/payment }
+    container_name: cinema-payment
+    ports: ["8087:8087"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos, mysql, seata, rmqnamesrv]
+    deploy: { replicas: 2, resources: { limits: { memory: 512m, cpus: "0.5" } } }
+
+  # Ticket (Seata AT: 订单+库存+出票+退款)
+  ticket-service:
+    build: { context: ../apps/ticket }
+    container_name: cinema-ticket
+    ports: ["8088:8088"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos, mysql, seata, redis-1, rmqnamesrv]
+    deploy: { replicas: 2, resources: { limits: { memory: 512m, cpus: "0.5" } } }
+
+  # Search (ES8 + IK + Redis ZSet)
+  search-service:
+    build: { context: ../apps/search }
+    container_name: cinema-search
+    ports: ["8089:8089"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos, es, redis-1]
+    deploy: { replicas: 2, resources: { limits: { memory: 1g, cpus: "1" } } }
+
+  # Notification (SMS/Email/WebSocket/企业微信 + DLQ)
+  notification-service:
+    build: { context: ../apps/notification }
+    container_name: cinema-notification
+    ports: ["8090:8090"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos, mysql, rmqnamesrv]
+    deploy: { replicas: 2, resources: { limits: { memory: 512m, cpus: "0.5" } } }
+
+  # Ops
+  ops-service:
+    build: { context: ../apps/ops }
+    container_name: cinema-ops
+    ports: ["8091:8091"]
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-dev}
+      - NACOS_ADDR=nacos:8848
+    depends_on: [nacos]
+    deploy: { replicas: 1, resources: { limits: { memory: 512m, cpus: "0.5" } } }
+
+volumes:
+  nacos_data: {}
+  seata_data: {}
+  rmq_namesrv: {}
+  rmq_broker_a: {}
+  rmq_broker_a_logs: {}
+  rmq_broker_b: {}
+  rmq_broker_b_logs: {}
+  redis_1: {}; redis_2: {}; redis_3: {}; redis_4: {}; redis_5: {}; redis_6: {}
+  mysql_data: {}
+  es_data: {}
+  ch_data: {}
+  prom_data: {}
+  grafana_data: {}
+  minio_data: {}

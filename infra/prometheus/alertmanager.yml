@@ -1,0 +1,43 @@
+﻿global:
+  resolve_timeout: 5m
+
+route:
+  group_by: ["alertname", "team"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  receiver: wechat-default
+  routes:
+    - match: { severity: critical }
+      receiver: wechat-critical
+      repeat_interval: 5m
+      continue: true
+    - match: { severity: warning }
+      receiver: wechat-warning
+
+receivers:
+  - name: wechat-default
+    wechat_configs:
+      - corp_id: ${WECHAT_CORP_ID}
+        agent_id: ${WECHAT_AGENT_ID}
+        api_secret: ${WECHAT_API_SECRET}
+        to_user: "@all"
+
+  - name: wechat-critical
+    wechat_configs:
+      - corp_id: ${WECHAT_CORP_ID}
+        agent_id: ${WECHAT_AGENT_ID}
+        api_secret: ${WECHAT_API_SECRET}
+        to_user: "@all"
+
+  - name: wechat-warning
+    wechat_configs:
+      - corp_id: ${WECHAT_CORP_ID}
+        agent_id: ${WECHAT_AGENT_ID}
+        api_secret: ${WECHAT_API_SECRET}
+        to_user: "@all"
+
+inhibit_rules:
+  - source_match: { severity: critical }
+    target_match: { severity: warning }
+    equal: ["alertname", "team"]

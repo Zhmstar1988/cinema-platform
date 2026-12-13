@@ -1,0 +1,140 @@
+﻿# ========= Cinema Platform Helm Values =========
+global:
+  imageRegistry: registry.cn-hangzhou.aliyuncs.com
+  imagePullPolicy: IfNotPresent
+  imageTag: "1.0.0"
+  namespace: cinema-system
+  serviceAccount: cinema-sa
+  istioInjection: "enabled"
+  istioPolicy: PERMISSIVE  # PERMISSIVE / STRICT
+
+# ========= Infrastructure =========
+infra:
+  nacos: { replica: 1, cpu: "1", memory: 2Gi }
+  mysql: { replica: 1, cpu: "1", memory: 2Gi, storage: 20Gi }
+  redis: { replica: 3, cpu: "500m", memory: 1Gi }
+  rocketmq: { replica: 2, cpu: "1", memory: 2Gi }
+  seata: { replica: 1, cpu: "500m", memory: 1Gi }
+  elasticsearch: { replica: 1, cpu: "1", memory: 2Gi, storage: 50Gi }
+  clickhouse: { replica: 1, cpu: "1", memory: 2Gi, storage: 50Gi }
+
+# ========= Services =========
+services:
+  gateway:
+    name: gateway-service
+    image: cinema/gateway-service
+    port: 8080
+    replicas: 2
+    resources: { requests: { cpu: "200m", memory: 256Mi }, limits: { cpu: "500m", memory: 512Mi } }
+    hpa: { min: 2, max: 10, cpuTarget: 70 }
+    env: { SPRING_PROFILES_ACTIVE: "prod" }
+
+  auth:
+    name: auth-service
+    image: cinema/auth-service
+    port: 8081
+    replicas: 2
+    resources: { requests: { cpu: "200m", memory: 256Mi }, limits: { cpu: "500m", memory: 512Mi } }
+    hpa: { min: 2, max: 20, cpuTarget: 60 }
+
+  user:
+    name: user-service
+    image: cinema/user-service
+    port: 8082
+    replicas: 3
+    resources: { requests: { cpu: "200m", memory: 256Mi }, limits: { cpu: "500m", memory: 512Mi } }
+    hpa: { min: 3, max: 20, cpuTarget: 70 }
+
+  cinema:
+    name: cinema-service
+    image: cinema/cinema-service
+    port: 8083
+    replicas: 2
+    resources: { requests: { cpu: "500m", memory: 512Mi }, limits: { cpu: "1", memory: 1Gi } }
+    hpa: { min: 2, max: 10, cpuTarget: 70 }
+
+  movie:
+    name: movie-service
+    image: cinema/movie-service
+    port: 8084
+    replicas: 3
+    resources: { requests: { cpu: "500m", memory: 512Mi }, limits: { cpu: "1", memory: 2Gi } }
+    hpa: { min: 3, max: 15, cpuTarget: 70 }
+
+  screening:
+    name: screening-service
+    image: cinema/screening-service
+    port: 8085
+    replicas: 3
+    resources: { requests: { cpu: "300m", memory: 256Mi }, limits: { cpu: "1", memory: 1Gi } }
+    hpa: { min: 3, max: 15, cpuTarget: 70 }
+
+  order:
+    name: order-service
+    image: cinema/order-service
+    port: 8086
+    replicas: 3
+    resources: { requests: { cpu: "500m", memory: 512Mi }, limits: { cpu: "1", memory: 2Gi } }
+    hpa: { min: 3, max: 30, cpuTarget: 55 }  # 核心交易服务低阈值
+
+  payment:
+    name: payment-service
+    image: cinema/payment-service
+    port: 8087
+    replicas: 2
+    resources: { requests: { cpu: "300m", memory: 256Mi }, limits: { cpu: "500m", memory: 512Mi } }
+    hpa: { min: 2, max: 10, cpuTarget: 60 }
+
+  ticket:
+    name: ticket-service
+    image: cinema/ticket-service
+    port: 8088
+    replicas: 3
+    resources: { requests: { cpu: "500m", memory: 256Mi }, limits: { cpu: "1", memory: 1Gi } }
+    hpa: { min: 3, max: 20, cpuTarget: 60 }
+
+  search:
+    name: search-service
+    image: cinema/search-service
+    port: 8089
+    replicas: 3
+    resources: { requests: { cpu: "300m", memory: 512Mi }, limits: { cpu: "1", memory: 2Gi } }
+    hpa: { min: 3, max: 15, cpuTarget: 70 }
+
+  notification:
+    name: notification-service
+    image: cinema/notification-service
+    port: 8090
+    replicas: 2
+    resources: { requests: { cpu: "100m", memory: 128Mi }, limits: { cpu: "500m", memory: 512Mi } }
+    hpa: { min: 2, max: 10, cpuTarget: 80 }
+
+  ops:
+    name: ops-service
+    image: cinema/ops-service
+    port: 8091
+    replicas: 1
+    resources: { requests: { cpu: "100m", memory: 128Mi }, limits: { cpu: "200m", memory: 256Mi } }
+    hpa: { min: 1, max: 3, cpuTarget: 80 }
+
+# ========= Helm 全局 =========
+autoscaling:
+  enabled: true
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+networkPolicy:
+  enabled: false
+  denyAll: true
+
+ingress:
+  enabled: true
+  className: nginx
+  host: cinema.example.com
+  tls: { enabled: true, secretName: cinema-tls }
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

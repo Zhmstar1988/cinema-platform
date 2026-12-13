@@ -1,0 +1,14 @@
+﻿# JWT 配置 - RS256 非对称加密
+# 生产环境通过 K8s Secret 注入私钥
+cinema:
+  jwt:
+    access-token-expire-seconds: 7200
+    refresh-token-expire-seconds: 604800
+    issuer: cinema-platform
+    algorithm: RS256
+    public-key-path: classpath:certs/public.key
+    private-key-path: classpath:certs/private.key
+    # 内部服务间调用用 HS256 短 Token
+    internal:
+      secret: ${JWT_INTERNAL_SECRET:-cinema-internal-hs256-secret-key-must-be-at-least-32-bytes}
+      expire-seconds: 300

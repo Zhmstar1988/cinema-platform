@@ -1,0 +1,29 @@
+﻿global:
+  imageTag: "prod"
+  istioInjection: "enabled"
+  istioPolicy: STRICT
+
+services:
+  gateway:  { replicas: 6, hpa: { min: 6, max: 50 } }
+  auth:     { replicas: 6, hpa: { min: 6, max: 50 } }
+  user:     { replicas: 6, hpa: { min: 6, max: 50 } }
+  cinema:   { replicas: 4, hpa: { min: 4, max: 30 } }
+  movie:    { replicas: 6, hpa: { min: 6, max: 40 } }
+  screening:{ replicas: 6, hpa: { min: 6, max: 40 } }
+  order:    { replicas: 8, hpa: { min: 8, max: 80 } }
+  payment:  { replicas: 4, hpa: { min: 4, max: 20 } }
+  ticket:   { replicas: 8, hpa: { min: 8, max: 60 } }
+  search:   { replicas: 6, hpa: { min: 6, max: 30 } }
+  notification: { replicas: 3, hpa: { min: 3, max: 15 } }
+  ops:      { replicas: 2, hpa: { min: 2, max: 5 } }
+
+autoscaling:
+  enabled: true
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 2
+
+ingress:
+  host: cinema.example.com
+  tls: { enabled: true, secretName: cinema-tls }

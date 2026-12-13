@@ -1,0 +1,240 @@
+﻿openapi: 3.1.0
+info:
+  title: Cinema Platform API
+  version: 1.0.0
+  description: |
+    小徐影城管理系统 - 分布式微服务平台 API 规范
+    12 微服务 + Gateway 统一入口
+servers:
+  - url: https://cinema.example.com/api
+    description: Production
+  - url: https://staging.cinema.example.com/api
+    description: Staging
+  - url: http://localhost:8080/api
+    description: Local Dev
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Result:
+      type: object
+      properties: { code: integer, message: string, data: object, traceId: string, timestamp: integer }
+
+security: [{ bearerAuth: [] }]
+
+# ======== Auth Service (8081) ========
+paths:
+  /auth/login:
+    post:
+      summary: 用户登录 (返回 AccessToken + RefreshToken)
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [username, password], properties: { username: { type: string }, password: { type: string }, captcha: { type: string }, captchaKey: { type: string } } } } }
+      responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Result" } } } } }
+
+  /auth/register:
+    post:
+      summary: 用户注册
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { username: { type: string }, password: { type: string }, phone: { type: string } } } } }
+      responses: { "200": { description: OK } }
+
+  /auth/logout:
+    post: { summary: 登出, tags: [Auth], responses: { "200": { description: OK } } }
+  /auth/refresh:
+    post: { summary: RefreshToken 换新 AccessToken, tags: [Auth], responses: { "200": { description: OK } } }
+  /auth/profile:
+    get: { summary: 当前用户信息, tags: [Auth], responses: { "200": { description: OK } } }
+  /auth/captcha:
+    get: { summary: 图形验证码, tags: [Auth], security: [], responses: { "200": { description: OK } } }
+
+# ======== User Service (8082) ========
+  /user/profile:
+    get: { summary: 获取用户资料, tags: [User], responses: { "200": { description: OK } } }
+    put: { summary: 更新用户资料, tags: [User], responses: { "200": { description: OK } } }
+  /user/points:
+    get: { summary: 积分余额, tags: [User], responses: { "200": { description: OK } } }
+  /user/points/log:
+    get: { summary: 积分流水, tags: [User], responses: { "200": { description: OK } } }
+  /user/favorites:
+    get: { summary: 收藏列表, tags: [User], responses: { "200": { description: OK } } }
+    post: { summary: 添加收藏, tags: [User], responses: { "200": { description: OK } } }
+  /user/favorites/{movieId}:
+    delete: { summary: 取消收藏, tags: [User], parameters: [{ name: movieId, in: path, required: true, schema: { type: integer } }], responses: { "200": { description: OK } } }
+
+# ======== Cinema Service (8083) ========
+  /cinema/list:
+    get: { summary: 影院列表 (公开), tags: [Cinema], security: [], responses: { "200": { description: OK } } }
+  /cinema/{id}:
+    get: { summary: 影院详情, tags: [Cinema], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], security: [], responses: { "200": { description: OK } } }
+  /admin/cinema:
+    post: { summary: 创建影院 (Admin), tags: [Cinema], responses: { "200": { description: OK } } }
+  /cinema/hall:
+    post: { summary: 创建影厅, tags: [Cinema], responses: { "200": { description: OK } } }
+  /cinema/hall/{id}/seat-layout:
+    get: { summary: 影厅座位布局 (JSON), tags: [Cinema], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { "200": { description: OK } } }
+
+# ======== Movie Service (8084) ========
+  /movie/list:
+    get:
+      summary: 电影列表 (公开)
+      tags: [Movie]
+      security: []
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 20 } }
+        - { name: categoryId, in: query, schema: { type: integer } }
+        - { name: keyword, in: query, schema: { type: string } }
+      responses: { "200": { description: OK } }
+  /movie/{id}:
+    get: { summary: 电影详情, tags: [Movie], security: [], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { "200": { description: OK } } }
+  /movie/category/list:
+    get: { summary: 电影分类列表, tags: [Movie], security: [], responses: { "200": { description: OK } } }
+  /movie/{id}/rating:
+    post: { summary: 评分 (1-5星), tags: [Movie], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], requestBody: { required: true, content: { application/json: { schema: { type: object, required: [star], properties: { star: { type: integer, minimum: 1, maximum: 5 }, comment: { type: string } } } } } }, responses: { "200": { description: OK } } }
+  /admin/movie:
+    post: { summary: 创建电影 (Admin), tags: [Movie], responses: { "200": { description: OK } } }
+    put: { summary: 更新电影 (Admin), tags: [Movie], responses: { "200": { description: OK } } }
+
+# ======== Screening Service (8085) ========
+  /screening/list:
+    get:
+      summary: 场次列表 (公开)
+      tags: [Screening]
+      security: []
+      parameters:
+        - { name: movieId, in: query, schema: { type: integer } }
+        - { name: cinemaId, in: query, schema: { type: integer } }
+        - { name: showDate, in: query, schema: { type: string, format: date } }
+      responses: { "200": { description: OK } }
+  /screening/{id}:
+    get: { summary: 场次详情, tags: [Screening], security: [], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { "200": { description: OK } } }
+  /screening/{id}/seats:
+    get: { summary: 场次座位实时状态, tags: [Screening], security: [], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { "200": { description: OK } } }
+  /admin/screening:
+    post: { summary: 创建场次 (Admin, Redis Lua 冲突检测 + Seata AT), tags: [Screening], responses: { "200": { description: OK } } }
+    put: { summary: 修改场次, tags: [Screening], responses: { "200": { description: OK } } }
+  /admin/screening/{id}/publish:
+    post: { summary: 发布场次, tags: [Screening], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { "200": { description: OK } } }
+  /admin/screening/{id}/cancel:
+    post: { summary: 取消场次 (触发 RocketMQ SCREENING_CANCELLED → 自动退款), tags: [Screening], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { "200": { description: OK } } }
+
+# ======== Order Service (8086) ========
+  /order:
+    post:
+      summary: 创建购票订单 (Seata AT 全局事务: screening hold → seat reserve → order write → payment create → snapshot)
+      tags: [Order]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [screeningId, seatCodes], properties: { screeningId: { type: integer }, seatCodes: { type: array, items: { type: string } } } } } }
+      responses: { "200": { description: OK } }
+  /order/list:
+    get:
+      summary: 我的订单列表
+      tags: [Order]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [PENDING, PAID, TICKETED, REFUNDED, EXPIRED] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 10 } }
+      responses: { "200": { description: OK } }
+  /order/{orderNo}:
+    get: { summary: 订单详情, tags: [Order], parameters: [{ name: orderNo, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK } } }
+  /order/{orderNo}/refund:
+    post:
+      summary: 申请退款 (Seata AT + RocketMQ PAYMENT_REFUND)
+      tags: [Order]
+      parameters: [{ name: orderNo, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { reason: { type: string } } } } }
+      responses: { "200": { description: OK } }
+  /admin/order/list:
+    get: { summary: 全量订单查询 (Admin), tags: [Order], responses: { "200": { description: OK } } }
+
+# ======== Payment Service (8087) ========
+  /payment/create:
+    post:
+      summary: 创建支付单 (RSA2 Alipay/Wechat + Seata AT)
+      tags: [Payment]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [orderNo, channel], properties: { orderNo: { type: string }, channel: { type: string, enum: [ALIPAY, WECHAT] } } } } }
+      responses: { "200": { description: OK } }
+  /payment/alipay/callback:
+    post: { summary: 支付宝异步回调 (RSA2 验签), tags: [Payment], security: [], responses: { "200": { description: "success" } } }
+  /payment/wechat/callback:
+    post: { summary: 微信异步回调 (RSA2 验签), tags: [Payment], security: [], responses: { "200": { description: "success" } } }
+  /payment/{orderNo}/refund:
+    post: { summary: 发起退款, tags: [Payment], parameters: [{ name: orderNo, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK } } }
+
+# ======== Ticket Service (8088) ========
+  /ticket/reserve:
+    post:
+      summary: 预订座位 (Redis Lua seat_reserve.lua + Seata AT)
+      tags: [Ticket]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [screeningId, seatCodes], properties: { screeningId: { type: integer }, seatCodes: { type: array, items: { type: string } } } } } }
+      responses: { "200": { description: OK } }
+  /ticket/release:
+    post:
+      summary: 释放座位
+      tags: [Ticket]
+      responses: { "200": { description: OK } }
+  /ticket/{orderNo}/issue:
+    post: { summary: 出票 (Seata AT 事务内), tags: [Ticket], parameters: [{ name: orderNo, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK } } }
+  /ticket/{ticketNo}/verify:
+    post: { summary: 扫码验票, tags: [Ticket], parameters: [{ name: ticketNo, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK } } }
+  /ticket/my:
+    get: { summary: 我的票列表, tags: [Ticket], responses: { "200": { description: OK } } }
+
+# ======== Search Service (8089) ========
+  /search/movies:
+    get:
+      summary: 电影搜索 (ES8 + IK completion suggest + 聚合高亮 + Redis ZSet 热词)
+      tags: [Search]
+      security: []
+      parameters:
+        - { name: keyword, in: query, required: true, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, default: 20 } }
+      responses: { "200": { description: OK } }
+  /search/suggest:
+    get:
+      summary: 搜索建议 (completion suggest)
+      tags: [Search]
+      security: []
+      parameters: [{ name: keyword, in: query, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK } }
+  /search/hot:
+    get: { summary: 搜索热词 Top 20 (Redis ZSet), tags: [Search], security: [], responses: { "200": { description: OK } } }
+
+# ======== Notification Service (8090) ========
+  /notification/my:
+    get: { summary: 我的通知列表, tags: [Notification], responses: { "200": { description: OK } } }
+  /notification/{id}/read:
+    put: { summary: 标记已读, tags: [Notification], parameters: [{ name: id, in: path, required: true, schema: { type: integer } }], responses: { "200": { description: OK } } }
+
+# ======== Ops Service (8091) ========
+  /ops/health:
+    get: { summary: 集群健康状态聚合, tags: [Ops], responses: { "200": { description: OK } } }
+  /ops/rules/sentinel:
+    get: { summary: 查询 Sentinel 规则, tags: [Ops], responses: { "200": { description: OK } } }
+    post: { summary: 热编辑 Sentinel 规则, tags: [Ops], responses: { "200": { description: OK } } }
+  /ops/emergency-stop:
+    post:
+      summary: 紧急停服 (熔断 + 降级 + 告警)
+      tags: [Ops]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [service, reason], properties: { service: { type: string }, reason: { type: string } } } } }
+      responses: { "200": { description: OK } }
+  /ops/gray/publish:
+    post: { summary: 灰度全量发布, tags: [Ops], responses: { "200": { description: OK } } }
+  /ops/gray/rollback:
+    post: { summary: 灰度回滚, tags: [Ops], responses: { "200": { description: OK } } }

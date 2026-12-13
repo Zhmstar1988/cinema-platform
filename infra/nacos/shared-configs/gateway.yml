@@ -1,0 +1,94 @@
+﻿# Gateway 专属配置
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=2
+            - AddResponseHeader=X-Response-From,Gateway
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=2
+        - id: cinema-service
+          uri: lb://cinema-service
+          predicates:
+            - Path=/api/cinema/**
+          filters:
+            - StripPrefix=2
+        - id: movie-service
+          uri: lb://movie-service
+          predicates:
+            - Path=/api/movie/**
+          filters:
+            - StripPrefix=2
+        - id: screening-service
+          uri: lb://screening-service
+          predicates:
+            - Path=/api/screening/**
+          filters:
+            - StripPrefix=2
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/order/**
+          filters:
+            - StripPrefix=2
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/payment/**
+          filters:
+            - StripPrefix=2
+        - id: ticket-service
+          uri: lb://ticket-service
+          predicates:
+            - Path=/api/ticket/**
+          filters:
+            - StripPrefix=2
+        - id: search-service
+          uri: lb://search-service
+          predicates:
+            - Path=/api/search/**
+          filters:
+            - StripPrefix=2
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notification/**
+          filters:
+            - StripPrefix=2
+        - id: ops-service
+          uri: lb://ops-service
+          predicates:
+            - Path=/api/ops/**
+          filters:
+            - StripPrefix=2
+
+cinema:
+  gateway:
+    whitelist: >
+      /api/auth/login,
+      /api/auth/register,
+      /api/auth/captcha,
+      /api/movie/list,
+      /api/movie/detail/**,
+      /api/movie/category/list,
+      /api/screening/list,
+      /api/cinema/list,
+      /api/search/**,
+      /api/public/**,
+      /actuator/**,
+      /v3/api-docs/**
+    # 灰度标签头
+    gray-header: x-gray-tag

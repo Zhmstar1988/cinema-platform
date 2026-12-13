@@ -1,0 +1,14 @@
+﻿apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: cinema-deny-all
+  namespace: cinema-system
+spec:
+  selector:
+    matchLabels:
+      app: auth-service
+  action: DENY
+  rules:
+    - from:
+        - source:
+            namespaces: ["!cinema-system", "!istio-system"]

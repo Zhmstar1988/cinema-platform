@@ -1,0 +1,13 @@
+﻿{
+  "name": "cinema-console",
+  "version": "1.0.0",
+  "description": "小徐影城 - 管理端 (Vue 3 + TS + Vite + Ant Design Vue + ProTable)",
+  "type": "module",
+  "scripts": { "dev": "vite --port 5174", "build": "vue-tsc --noEmit && vite build", "preview": "vite preview" },
+  "dependencies": {
+    "vue": "^3.4.27", "vue-router": "^4.3.2", "pinia": "^2.1.7",
+    "axios": "^1.7.2", "ant-design-vue": "^4.2.3", "@ant-design/icons-vue": "^7.0.1",
+    "@ant-design/pro-components": "^2.7.8", "dayjs": "^1.11.11", "echarts": "^5.5.0"
+  },
+  "devDependencies": { "@vitejs/plugin-vue": "^5.0.4", "@types/node": "^20.12.12", "typescript": "^5.4.5", "vite": "^5.2.13", "vue-tsc": "^2.0.19" }
+}

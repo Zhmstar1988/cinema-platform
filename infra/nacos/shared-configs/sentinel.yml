@@ -1,0 +1,30 @@
+﻿spring:
+  cloud:
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:-127.0.0.1:8858}
+        port: 8719
+      datasource:
+        flow:
+          nacos:
+            server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+            dataId: sentinel-flow-rules
+            groupId: CINEMA_GROUP
+            rule-type: flow
+        degrade:
+          nacos:
+            server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+            dataId: sentinel-degrade-rules
+            groupId: CINEMA_GROUP
+            rule-type: degrade
+        system:
+          nacos:
+            server-addr: ${NACOS_ADDR:-127.0.0.1:8848}
+            dataId: sentinel-system-rules
+            groupId: CINEMA_GROUP
+            rule-type: system
+
+# Sentinel 默认降级规则
+# 核心接口 QPS 1000
+# 热点参数限流 100 QPS
+# 全局系统规则: QPS 2000, RT 100ms

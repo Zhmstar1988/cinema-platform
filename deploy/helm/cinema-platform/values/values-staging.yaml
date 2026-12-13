@@ -1,0 +1,21 @@
+﻿global:
+  imageTag: "staging"
+  istioInjection: "enabled"
+  istioPolicy: PERMISSIVE
+
+services:
+  gateway:  { replicas: 3, hpa: { min: 3, max: 15 } }
+  auth:     { replicas: 3, hpa: { min: 3, max: 15 } }
+  user:     { replicas: 3, hpa: { min: 3, max: 15 } }
+  cinema:   { replicas: 3, hpa: { min: 3, max: 15 } }
+  movie:    { replicas: 3, hpa: { min: 3, max: 15 } }
+  screening:{ replicas: 3, hpa: { min: 3, max: 15 } }
+  order:    { replicas: 3, hpa: { min: 3, max: 20 } }
+  payment:  { replicas: 3, hpa: { min: 3, max: 10 } }
+  ticket:   { replicas: 3, hpa: { min: 3, max: 15 } }
+  search:   { replicas: 3, hpa: { min: 3, max: 15 } }
+  notification: { replicas: 2, hpa: { min: 2, max: 10 } }
+  ops:      { replicas: 1, hpa: { min: 1, max: 3 } }
+
+ingress:
+  host: staging.cinema.example.com

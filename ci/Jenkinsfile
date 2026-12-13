@@ -1,0 +1,100 @@
+﻿pipeline {
+    agent { kubernetes { yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  containers:
+    - name: maven
+      image: maven:3.9-eclipse-temurin-17
+      command: [cat]
+      tty: true
+      volumeMounts:
+        - name: mvn-cache
+          mountPath: /root/.m2
+    - name: docker
+      image: docker:24
+      command: [cat]
+      tty: true
+      volumeMounts:
+        - name: docker-sock
+          mountPath: /var/run/docker.sock
+  volumes:
+    - name: mvn-cache
+      persistentVolumeClaim: { claimName: maven-cache }
+    - name: docker-sock
+      hostPath: { path: /var/run/docker.sock }
+''' } }
+    environment {
+        REGISTRY = 'registry.cn-hangzhou.aliyuncs.com/cinema'
+        IMAGE_TAG = "${BUILD_NUMBER}"
+        SONAR_TOKEN = credentials('sonar-token')
+    }
+    stages {
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+        stage('SonarQube') {
+            steps {
+                container('maven') {
+                    sh "mvn sonar:sonar -Dsonar.host.url=${SONAR_HOST} -Dsonar.login=${SONAR_TOKEN}"
+                }
+            }
+        }
+        stage('Test') {
+            steps {
+                container('maven') {
+                    sh "mvn test -DfailIfNoTests=false --batch-mode"
+                }
+            }
+        }
+        stage('Build & Push') {
+            steps {
+                container('maven') {
+                    sh """mvn clean package -DskipTests --batch-mode"""
+                }
+                container('docker') {
+                    sh """docker build -t ${REGISTRY}/gateway-service:${IMAGE_TAG} apps/gateway && docker push ${REGISTRY}/gateway-service:${IMAGE_TAG}"""
+                    sh """for svc in auth user cinema movie screening order payment ticket search notification ops; do
+                              docker build -t ${REGISTRY}/${svc}-service:${IMAGE_TAG} apps/$svc && docker push ${REGISTRY}/${svc}-service:${IMAGE_TAG}
+                          done"""
+                }
+            }
+        }
+        stage('Deploy Dev') {
+            when { branch 'develop' }
+            steps {
+                sh """kubectl config use-context dev-cluster
+                     helm upgrade --install cinema deploy/helm/cinema-platform \
+                         --namespace cinema-system --create-namespace \
+                         -f deploy/helm/cinema-platform/values.yaml \
+                         -f deploy/helm/cinema-platform/values/values-dev.yaml \
+                         --set global.imageTag=${IMAGE_TAG} --wait"""
+            }
+        }
+        stage('Manual - Prod 3 Regions') {
+            when { branch 'main' }
+            input { message "Deploy to PROD east/south/west?" }
+            steps {
+                script {
+                    ['east', 'south', 'west'].each { region ->
+                        sh """kubectl config use-context prod-${region}-cluster
+                             helm upgrade --install cinema deploy/helm/cinema-platform \
+                                 --namespace cinema-system --create-namespace \
+                                 -f deploy/helm/cinema-platform/values.yaml \
+                                 -f deploy/helm/cinema-platform/values/values-prod.yaml \
+                                 --set global.imageTag=${IMAGE_TAG} --wait"""
+                    }
+                }
+            }
+        }
+        stage('ArgoCD Sync') {
+            steps {
+                sh "argocd app sync cinema-platform --wait"
+            }
+        }
+    }
+    post {
+        success { dingtalk(robot: 'cinema-bot', type: 'TEXT', text: ['Cinema CI SUCCESS - ${env.JOB_NAME} #${env.BUILD_NUMBER}']) }
+        failure { dingtalk(robot: 'cinema-bot', type: 'TEXT', text: ['Cinema CI FAILED - ${env.JOB_NAME} #${env.BUILD_NUMBER}']) }
+    }
+}

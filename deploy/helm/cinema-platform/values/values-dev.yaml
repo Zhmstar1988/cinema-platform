@@ -1,0 +1,25 @@
+﻿global:
+  imageTag: "latest"
+  istioInjection: "disabled"
+  istioPolicy: PERMISSIVE
+
+services:
+  gateway:  { replicas: 1, hpa: { min: 1, max: 20 } }
+  auth:     { replicas: 1, hpa: { min: 1, max: 10 } }
+  user:     { replicas: 1, hpa: { min: 1, max: 10 } }
+  cinema:   { replicas: 1, hpa: { min: 1, max: 10 } }
+  movie:    { replicas: 1, hpa: { min: 1, max: 10 } }
+  screening:{ replicas: 1, hpa: { min: 1, max: 10 } }
+  order:    { replicas: 1, hpa: { min: 1, max: 10 } }
+  payment:  { replicas: 1, hpa: { min: 1, max: 10 } }
+  ticket:   { replicas: 1, hpa: { min: 1, max: 10 } }
+  search:   { replicas: 1, hpa: { min: 1, max: 10 } }
+  notification: { replicas: 1, hpa: { min: 1, max: 10 } }
+  ops:      { replicas: 1, hpa: { min: 1, max: 5 } }
+
+autoscaling:
+  enabled: false
+
+ingress:
+  host: dev.cinema.example.com
+  tls: { enabled: false }
