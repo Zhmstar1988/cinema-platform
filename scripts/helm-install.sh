@@ -1,4 +1,4 @@
-﻿#!/bin/bash
+#!/bin/bash
 # cinema-platform helm-install.sh
 # Install / Upgrade via Helm
 set -e

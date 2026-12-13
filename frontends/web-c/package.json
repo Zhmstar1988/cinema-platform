@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "cinema-web-c",
   "version": "1.0.0",
   "description": "小徐影城 - 用户端 (Vue 3.4 + TS + Vite 5 + Element Plus + Pinia + SSE + ECharts)",

@@ -1,4 +1,4 @@
-﻿import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
+import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router';
 const routes: RouteRecordRaw[] = [
   { path: '/login', component: () => import('@/views/Login.vue') },
   { path: '/', component: () => import('@/views/Layout.vue'), children: [

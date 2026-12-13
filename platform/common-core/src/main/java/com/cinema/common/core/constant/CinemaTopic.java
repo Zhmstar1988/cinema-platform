@@ -1,4 +1,4 @@
-﻿package com.cinema.common.core.constant;
+package com.cinema.common.core.constant;
 public final class CinemaTopic {
     private CinemaTopic() {}
     public static final String MOVIE_CREATED = "MOVIE_CREATED";

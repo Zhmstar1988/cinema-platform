@@ -1,4 +1,4 @@
-﻿#!/bin/bash
+#!/bin/bash
 # cinema-platform k8s-apply.sh
 # Apply K8s manifests per environment
 set -e

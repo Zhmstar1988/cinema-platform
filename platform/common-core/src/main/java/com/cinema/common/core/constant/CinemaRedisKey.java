@@ -1,4 +1,4 @@
-﻿package com.cinema.common.core.constant;
+package com.cinema.common.core.constant;
 public final class CinemaRedisKey {
     private CinemaRedisKey() {}
     public static final String MOVIE_HOT_TOP = "MOVIE_HOT_TOP";

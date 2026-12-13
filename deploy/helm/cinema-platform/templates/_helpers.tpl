@@ -1,4 +1,4 @@
-﻿{{- define "cinema.fullname" -}}
+{{- define "cinema.fullname" -}}
 {{- if .Values.fullnameOverride }}{{ .Values.fullnameOverride }}
 {{- else }}{{ .Release.Name }}-cinema
 {{- end -}}

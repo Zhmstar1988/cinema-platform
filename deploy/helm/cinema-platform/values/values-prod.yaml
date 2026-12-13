@@ -1,4 +1,4 @@
-﻿global:
+global:
   imageTag: "prod"
   istioInjection: "enabled"
   istioPolicy: STRICT

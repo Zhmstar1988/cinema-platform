@@ -1,4 +1,4 @@
-﻿package com.cinema.movie.event;
+package com.cinema.movie.event;
 
 import com.cinema.common.core.constant.CinemaTopic;
 import lombok.RequiredArgsConstructor;

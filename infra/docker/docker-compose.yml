@@ -1,4 +1,4 @@
-﻿# ============================================================
+# ============================================================
 # Cinema Platform - Docker Compose
 # 60 Services: 中间件 + 12微服务
 # NO hardcoded secrets - use ${VAR:-default} pattern

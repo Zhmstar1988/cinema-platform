@@ -1,4 +1,4 @@
-﻿apiVersion: v2
+apiVersion: v2
 name: cinema-platform
 description: 小徐影城管理系统 - 分布式微服务平台 (12 services + K8s + Istio)
 type: application

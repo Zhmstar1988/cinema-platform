@@ -1,4 +1,4 @@
-﻿-- ============================================================
+-- ============================================================
 -- Cinema Platform - Database Schema Init
 -- 12 Business DBs + cinema_seata + cinema_config + cinema_ops
 -- Execute once on fresh MySQL instance

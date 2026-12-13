@@ -1,4 +1,4 @@
-﻿name: CI
+name: CI
 on:
   push: { branches: [main, develop], paths: ["apps/**", "platform/**", "pom.xml"] }
   pull_request: { branches: [main, develop] }

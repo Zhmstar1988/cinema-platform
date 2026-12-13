@@ -1,4 +1,4 @@
-﻿package com.cinema.common.core.annotation;
+package com.cinema.common.core.annotation;
 import java.lang.annotation.*;
 @Target(ElementType.METHOD) @Retention(RetentionPolicy.RUNTIME)
 public @interface Idempotent {

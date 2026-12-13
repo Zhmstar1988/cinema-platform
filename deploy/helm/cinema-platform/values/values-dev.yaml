@@ -1,4 +1,4 @@
-﻿global:
+global:
   imageTag: "latest"
   istioInjection: "disabled"
   istioPolicy: PERMISSIVE

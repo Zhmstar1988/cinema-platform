@@ -1,4 +1,4 @@
-﻿import { defineStore } from 'pinia';
+import { defineStore } from 'pinia';
 interface ConsoleState { token: string; username: string; role: string; permissions: string[]; }
 export const useConsoleStore = defineStore('console', {
   state: (): ConsoleState => ({ token: '', username: '', role: '', permissions: [] }),

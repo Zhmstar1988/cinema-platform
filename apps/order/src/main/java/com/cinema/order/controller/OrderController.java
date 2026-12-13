@@ -1,10 +1,10 @@
-﻿package com.cinema.order.controller;
+package com.cinema.order.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cinema.common.core.context.CinemaContext;
 import com.cinema.common.core.result.Result;
-import com.cinema.order.entity.do.OrderDO;
+import com.cinema.order.entity.po.OrderDO;
 import com.cinema.order.entity.dto.CreateOrderDTO;
 import com.cinema.order.mapper.OrderMapper;
 import com.cinema.order.service.OrderService;

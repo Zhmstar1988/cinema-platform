@@ -1,4 +1,4 @@
-﻿# 契约测试 (Consumer Driven)
+# 契约测试 (Consumer Driven)
 
 ## 1. 场景: order-service 调用 ticket-service
 

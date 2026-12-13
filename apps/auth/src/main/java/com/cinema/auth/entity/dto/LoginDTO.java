@@ -1,4 +1,4 @@
-﻿package com.cinema.auth.entity.dto;
+package com.cinema.auth.entity.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

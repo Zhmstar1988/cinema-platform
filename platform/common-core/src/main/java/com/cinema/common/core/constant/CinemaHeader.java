@@ -1,4 +1,4 @@
-﻿package com.cinema.common.core.constant;
+package com.cinema.common.core.constant;
 public final class CinemaHeader {
     private CinemaHeader() {}
     public static final String TRACE_ID = "X-Trace-Id";

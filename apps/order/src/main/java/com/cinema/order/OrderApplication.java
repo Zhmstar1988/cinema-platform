@@ -1,4 +1,4 @@
-﻿package com.cinema.order;
+package com.cinema.order;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
@@ -16,8 +16,8 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableFeignClients(basePackages = "com.cinema")
 @EnableTransactionManagement
 @MapperScan("com.cinema.order.mapper")
-public class Application {
+public class OrderApplication {
     public static void main(String[] args) {
-        SpringApplication.run(Application.class, args);
+        SpringApplication.run(OrderApplication.class, args);
     }
 }

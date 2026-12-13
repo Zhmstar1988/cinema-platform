@@ -1,4 +1,4 @@
-﻿seata:
+seata:
   enabled: true
   application-id: ${spring.application.name}
   tx-service-group: cinema_tx_group

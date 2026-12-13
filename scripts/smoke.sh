@@ -1,4 +1,4 @@
-﻿#!/bin/bash
+#!/bin/bash
 # cinema-platform smoke.sh
 # Quick health check for all services
 BASE_URL=${BASE_URL:-http://127.0.0.1:8080}

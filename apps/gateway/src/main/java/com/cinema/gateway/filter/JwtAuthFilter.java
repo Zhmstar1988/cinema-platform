@@ -1,4 +1,4 @@
-﻿package com.cinema.gateway.filter;
+package com.cinema.gateway.filter;
 
 import com.nimbusds.jose.JWSVerifier;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
@@ -38,7 +38,7 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
     private JWSVerifier verifier;
     private final AntPathMatcher matcher = new AntPathMatcher();
 
-    @javax.annotation.PostConstruct
+    @jakarta.annotation.PostConstruct
     public void init() throws Exception {
         if (publicKeyResource.exists()) {
             byte[] keyBytes = publicKeyResource.getInputStream().readAllBytes();
@@ -48,7 +48,7 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
             X509EncodedKeySpec spec = new X509EncodedKeySpec(decoded);
             KeyFactory kf = KeyFactory.getInstance("RSA");
             PublicKey pk = kf.generatePublic(spec);
-            this.verifier = new RSASSAVerifier(pk);
+            this.verifier = new RSASSAVerifier((java.security.interfaces.RSAPublicKey) pk);
         } else {
             log.warn("JWT public key not found - token verification disabled");
         }

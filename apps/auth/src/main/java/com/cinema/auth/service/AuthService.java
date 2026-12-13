@@ -1,6 +1,6 @@
-﻿package com.cinema.auth.service;
+package com.cinema.auth.service;
 
-import com.cinema.auth.entity.do.SysUserDO;
+import com.cinema.auth.entity.po.SysUserDO;
 
 public interface AuthService {
     SysUserDO login(String username, String password, String captchaKey, String captcha);

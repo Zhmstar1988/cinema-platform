@@ -1,4 +1,4 @@
-﻿# Gateway 专属配置
+# Gateway 专属配置
 spring:
   cloud:
     gateway:

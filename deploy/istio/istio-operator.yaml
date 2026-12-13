@@ -1,4 +1,4 @@
-﻿apiVersion: operator.istio.io/v1alpha1
+apiVersion: operator.istio.io/v1alpha1
 kind: IstioOperator
 metadata:
   name: cinema-istio

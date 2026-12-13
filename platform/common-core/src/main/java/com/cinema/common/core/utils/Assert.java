@@ -1,4 +1,4 @@
-﻿package com.cinema.common.core.utils;
+package com.cinema.common.core.utils;
 import com.cinema.common.core.exception.BizException;
 import com.cinema.common.core.result.ErrorCode;
 public final class Assert {

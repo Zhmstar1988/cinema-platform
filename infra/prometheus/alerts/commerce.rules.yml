@@ -1,4 +1,4 @@
-﻿groups:
+groups:
   - name: cinema-commerce-alerts
     interval: 15s
     rules:

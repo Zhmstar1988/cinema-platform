@@ -1,9 +1,9 @@
-﻿package com.cinema.screening.controller;
+package com.cinema.screening.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cinema.common.core.result.Result;
-import com.cinema.screening.entity.do.ScreeningDO;
+import com.cinema.screening.entity.po.ScreeningDO;
 import com.cinema.screening.mapper.ScreeningMapper;
 import com.cinema.screening.service.ScreeningService;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +11,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/screening")
@@ -68,5 +69,33 @@ public class ScreeningController {
     public Result<Void> cancel(@PathVariable Long id, @RequestBody java.util.Map<String, String> body) {
         screeningService.cancelScreening(id, body.getOrDefault("reason", ""));
         return Result.success();
+    }
+
+    // ============ Internal Feign Endpoints ============
+
+    /** Feign: ScreeningClient.holdSeats */
+    @PostMapping("/internal/screening/hold")
+    public Result<Integer> holdSeats(@RequestParam Long screeningId,
+                                     @RequestParam List<String> seatCodes,
+                                     @RequestHeader(value = "X-Order-Id", required = false) Long orderId) {
+        Long oid = orderId != null ? orderId : System.currentTimeMillis();
+        int held = screeningService.holdSeats(screeningId, oid, seatCodes);
+        return Result.success(held);
+    }
+
+    /** Feign: ScreeningClient.releaseSeats */
+    @PostMapping("/internal/screening/release")
+    public Result<Void> releaseSeats(@RequestParam Long screeningId,
+                                     @RequestParam List<String> seatCodes,
+                                     @RequestHeader(value = "X-Order-Id", required = false) Long orderId) {
+        Long oid = orderId != null ? orderId : System.currentTimeMillis();
+        screeningService.releaseSeats(screeningId, oid, seatCodes);
+        return Result.success();
+    }
+
+    /** Feign: ScreeningClient.detail */
+    @GetMapping("/internal/screening/{id}")
+    public Result<Object> internalDetail(@PathVariable Long id) {
+        return Result.success(screeningService.getDetail(id));
     }
 }

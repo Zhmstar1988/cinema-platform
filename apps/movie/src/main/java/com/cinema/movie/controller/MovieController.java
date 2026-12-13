@@ -1,15 +1,16 @@
-﻿package com.cinema.movie.controller;
+package com.cinema.movie.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cinema.common.core.result.Result;
-import com.cinema.movie.entity.do.MovieDO;
+import com.cinema.movie.entity.po.MovieDO;
 import com.cinema.movie.entity.dto.CreateMovieDTO;
 import com.cinema.movie.event.MovieEventPublisher;
 import com.cinema.movie.mapper.MovieMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;

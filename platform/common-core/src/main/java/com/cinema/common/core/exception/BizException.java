@@ -1,4 +1,4 @@
-﻿package com.cinema.common.core.exception;
+package com.cinema.common.core.exception;
 import com.cinema.common.core.result.ErrorCode;
 import lombok.Getter;
 

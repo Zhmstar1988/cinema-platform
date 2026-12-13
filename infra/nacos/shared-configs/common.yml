@@ -1,4 +1,4 @@
-﻿# ========= Cinema Platform Common Shared Config =========
+# ========= Cinema Platform Common Shared Config =========
 # 所有微服务共享
 logging:
   level:

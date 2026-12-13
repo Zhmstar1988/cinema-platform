@@ -1,4 +1,4 @@
-﻿package com.cinema.common.core.annotation;
+package com.cinema.common.core.annotation;
 import java.lang.annotation.*;
 import java.util.concurrent.TimeUnit;
 @Target(ElementType.METHOD) @Retention(RetentionPolicy.RUNTIME)

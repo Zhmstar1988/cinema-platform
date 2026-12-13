@@ -1,4 +1,4 @@
-﻿package com.cinema.common.core.result;
+package com.cinema.common.core.result;
 
 import lombok.Getter;
 
@@ -60,6 +60,8 @@ public enum ErrorCode {
     SCREENING_NOT_ON_SALE(106005, "场次未开售"),
     SCREENING_ALREADY_FINISHED(106006, "场次已结束"),
     SCREENING_SEAT_LOCK_FAILED(106007, "场次排片锁获取失败"),
+    SCREENING_SEAT_SOLD(106008, "座位已售出"),
+    SCREENING_SEAT_LOCK_CONFLICT(106009, "座位锁冲突,订单号重复"),
 
     ORDER_NOT_EXIST(107001, "订单不存在"),
     ORDER_ALREADY_PAID(107002, "订单已支付"),

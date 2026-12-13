@@ -1,4 +1,4 @@
-﻿package com.cinema.order.entity.dto;
+package com.cinema.order.entity.dto;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

@@ -1,4 +1,4 @@
-﻿#!/bin/bash
+#!/bin/bash
 # cinema-platform deploy-local.sh
 # 启动所有中间件 + 12微服务 (开发环境)
 set -e

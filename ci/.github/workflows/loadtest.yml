@@ -1,4 +1,4 @@
-﻿name: Load Test
+name: Load Test
 on:
   workflow_dispatch:
     inputs:

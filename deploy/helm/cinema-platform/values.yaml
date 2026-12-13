@@ -1,4 +1,4 @@
-﻿# ========= Cinema Platform Helm Values =========
+# ========= Cinema Platform Helm Values =========
 global:
   imageRegistry: registry.cn-hangzhou.aliyuncs.com
   imagePullPolicy: IfNotPresent

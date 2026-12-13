@@ -1,4 +1,4 @@
-﻿package com.cinema.search;
+package com.cinema.search;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
@@ -16,8 +16,8 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableFeignClients(basePackages = "com.cinema")
 @EnableTransactionManagement
 @MapperScan("com.cinema.search.mapper")
-public class Application {
+public class SearchApplication {
     public static void main(String[] args) {
-        SpringApplication.run(Application.class, args);
+        SpringApplication.run(SearchApplication.class, args);
     }
 }

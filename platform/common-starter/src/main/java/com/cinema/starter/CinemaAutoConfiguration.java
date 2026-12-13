@@ -1,4 +1,4 @@
-﻿package com.cinema.starter;
+package com.cinema.starter;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;

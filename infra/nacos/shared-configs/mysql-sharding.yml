@@ -1,4 +1,4 @@
-﻿# MySQL + ShardingSphere 配置
+# MySQL + ShardingSphere 配置
 # cinema 2库4表 cinemaId hash, movie 4库4表 movieId hash, order 4库16表 orderId hash
 spring:
   datasource:

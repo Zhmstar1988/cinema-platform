@@ -1,4 +1,4 @@
-﻿package com.cinema.common.core.idgenerator;
+package com.cinema.common.core.idgenerator;
 
 public class SnowflakeIdGenerator {
     private static final long EPOCH = 1704067200000L;

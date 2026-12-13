@@ -1,4 +1,4 @@
-﻿package com.cinema.search.config;
+package com.cinema.search.config;
 
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;

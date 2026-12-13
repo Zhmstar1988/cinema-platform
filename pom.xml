@@ -41,17 +41,16 @@
         <mybatis-plus.version>3.5.5</mybatis-plus.version>
         <shardingsphere.version>5.5.1</shardingsphere.version>
         <mysql.version>8.0.33</mysql.version>
-        <rocketmq.version>5.2.0</rocketmq.version>
+        <rocketmq.version>2.3.6</rocketmq.version>
         <seata.version>2.0.0</seata.version>
         <nacos.version>2.3.2</nacos.version>
-        <sentinel.version>1.8.6</sentinel.version>
         <redisson.version>3.27.2</redisson.version>
         <elasticsearch.version>8.13.0</elasticsearch.version>
         <clickhouse.version>0.6.0</clickhouse.version>
         <opentelemetry.version>1.35.0</opentelemetry.version>
         <jose-jwt.version>9.37.3</jose-jwt.version>
         <druid.version>1.2.20</druid.version>
-        <lombok.version>1.18.32</lombok.version>
+        <lombok.version>1.18.36</lombok.version>
         <hutool.version>5.8.26</hutool.version>
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <knife4j.version>4.4.0</knife4j.version>
@@ -134,17 +133,19 @@
             <dependency>
                 <groupId>com.alibaba.cloud</groupId>
                 <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
-                <version>${sentinel.version}</version>
+                <version>${spring-cloud-alibaba.version}</version>
             </dependency>
 
             <!-- Nacos -->
             <dependency>
                 <groupId>com.alibaba.cloud</groupId>
                 <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.alibaba.cloud</groupId>
                 <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
             </dependency>
 
             <!-- Redisson -->

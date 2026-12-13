@@ -1,4 +1,4 @@
-﻿name: Security Scan
+name: Security Scan
 on:
   push: { branches: [main] }
   schedule: { cron: "0 2 * * 0" }

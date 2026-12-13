@@ -1,4 +1,4 @@
-﻿import { createApp } from 'vue';
+import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import piniaPluginPersist from 'pinia-plugin-persistedstate';
 import ElementPlus from 'element-plus';

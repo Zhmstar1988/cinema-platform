@@ -1,4 +1,4 @@
-﻿groups:
+groups:
   - name: cinema-platform-alerts
     interval: 15s
     rules:

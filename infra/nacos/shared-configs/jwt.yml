@@ -1,4 +1,4 @@
-﻿# JWT 配置 - RS256 非对称加密
+# JWT 配置 - RS256 非对称加密
 # 生产环境通过 K8s Secret 注入私钥
 cinema:
   jwt:

@@ -1,4 +1,4 @@
-﻿# 验收标准 (Acceptance Criteria)
+# 验收标准 (Acceptance Criteria)
 
 ## 1. 功能验收
 

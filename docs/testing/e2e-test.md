@@ -1,4 +1,4 @@
-﻿# E2E 测试 (Playwright)
+# E2E 测试 (Playwright)
 
 ## 1. 核心用户流程
 

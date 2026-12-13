@@ -1,7 +1,7 @@
-﻿package com.cinema.movie.mapper;
+package com.cinema.movie.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.cinema.movie.entity.do.MovieDO;
+import com.cinema.movie.entity.po.MovieDO;
 import org.apache.ibatis.annotations.Mapper;
 
 @Mapper

@@ -1,4 +1,4 @@
-﻿package com.cinema.common.core.context;
+package com.cinema.common.core.context;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 @Slf4j @Data

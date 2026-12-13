@@ -1,4 +1,4 @@
-﻿package com.cinema.movie.config;
+package com.cinema.movie.config;
 
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
