@@ -4,10 +4,14 @@ import piniaPluginPersist from 'pinia-plugin-persistedstate';
 import ElementPlus from 'element-plus';
 import zhCn from 'element-plus/es/locale/lang/zh-cn';
 import 'element-plus/dist/index.css';
+import 'nprogress/nprogress.css';
 import App from './App.vue';
 import router from './router';
 
 const app = createApp(App);
 const pinia = createPinia();
 pinia.use(piniaPluginPersist);
-app.use(pinia).use(router).use(ElementPlus, { locale: zhCn }).mount('#app');
+app.use(pinia);
+app.use(router);
+app.use(ElementPlus, { locale: zhCn });
+app.mount('#app');
